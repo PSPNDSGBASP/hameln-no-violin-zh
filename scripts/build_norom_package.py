@@ -164,6 +164,17 @@ def stage():
         f.write(START_BAT)
 
     shutil.copy2(os.path.join(ROOT, "docs", "README_ZH.txt"), SRC)
+
+    # The three-language comparison sheet (the pictures in it come from the
+    # port itself, not from the ROM).
+    shots = os.path.join(ROOT, "docs", "screenshots")
+    if os.path.isdir(shots):
+        dst = os.path.join(SRC, "screenshots")
+        os.makedirs(dst)
+        for n in ("compare_three_langs.png", "shot_jp.png", "shot_cn.png", "shot_tw.png"):
+            p = os.path.join(shots, n)
+            if os.path.exists(p):
+                shutil.copy2(p, dst)
     print("staged", SRC)
 
 

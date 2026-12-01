@@ -11,9 +11,9 @@
  * localized ROMs found, a ROM was already named on the command line, or
  * the platform has no picker).
  */
-#ifndef KINGYO_LANG_CHOOSER_H
-#define KINGYO_LANG_CHOOSER_H
+#ifndef HAMELN_LANG_CHOOSER_H
+#define HAMELN_LANG_CHOOSER_H
 
 char *hameln_choose_language_rom(int argc, char **argv);
 
-#endif /* KINGYO_LANG_CHOOSER_H */
+#endif /* HAMELN_LANG_CHOOSER_H */
