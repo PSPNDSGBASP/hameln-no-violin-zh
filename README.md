@@ -10,6 +10,13 @@ Windows x64 原生移植版，支援 **日本語 / 简体中文 / 繁體中文**
 漢化係 ROM 層面嘅 IPS 補丁：補丁內含中文點陣字型同改寫過嘅 65c816
 程式，所以譯文係真係由 ROM 自己畫出嚟。
 
+## 三語對照
+
+![三語對照](docs/screenshots/compare_three_langs.png)
+
+《魔法提琴手》嘅日文原文同兩個中文版本（簡體 / 繁體）對照，係 Windows 移植版
+實際跑出嚟嘅畫面（snesrecomp 移植 + ROM 層面 IPS 漢化）。
+
 ## 下載
 
 去 [Releases](https://github.com/PSPNDSGBASP/hameln-no-violin-zh/releases) 攞
@@ -35,6 +42,31 @@ Windows x64 原生移植版，支援 **日本語 / 简体中文 / 繁體中文**
 | MD5 | `5b042f9443d8338e0eb7e2604f9a3363` |
 | SHA1 | `9a1451c46b10d1c6b85f1bbd9825805d9171fb2d` |
 | SHA256 | `078b9c48524ec20a0ce4bde69c581e446dcacb28033574e344801b4fd2872ad7` |
+
+## 淨係想要漢化補丁？
+
+唔想用 Windows 移植版、想自己用模擬器打補丁？直接下載呢兩份 IPS
+（release 頁面有獨立下載連結，亦都擺咗喺 repo 嘅 `patches/`）：
+
+| 補丁 | 對應版本 |
+|---|---|
+| [`Hameln_ZH-CN.ips`](patches/Hameln_ZH-CN.ips) | 简体中文 |
+| [`Hameln_ZH-TW.ips`](patches/Hameln_ZH-TW.ips) | 繁體中文 |
+
+⚠️ 呢兩份補丁用**絕對 offset**，而且要**由 1.5 MB 擴容到 2 MB** 先套用
+（新增嘅 bank 放中文點陣字型 + 翻譯引擎）。用 repo 內置工具最穩陣：
+
+```bash
+python3 patches/ips_tool.py apply hameln_jp.sfc patches/Hameln_ZH-CN.ips hameln_cn.sfc
+python3 patches/ips_tool.py verify hameln_cn.sfc
+```
+
+對應嘅 patched ROM 校驗（供參考）：
+
+| 版本 | CRC32 | SHA256 |
+|---|---|---|
+| 简体中文 | `63ce51a2` | `1555286d34c6a732e4a2efb7e1fa96cb21d634ad7cfc4a5bc6323396e49fa075` |
+| 繁體中文 | `aef5b32f` | `26989cc4d23fceaaa6f7984ab08dfc4fb6729ab76d1670b30fa5e8248dcac4bb` |
 
 ## 由源碼砌
 
