@@ -1,86 +1,69 @@
-IPS 補丁說明
+IPS 補丁格式說明 —— 《魔法提琴手》(Hameln no Violin) 漢化
+=========================================================
 
-《金魚注意報！飛出吧！遊戲學園》(Kingyo Chuuihou! Tobidase! Game Gakuen)
-漢化補丁格式（三語：TC v1.8 / SC v1.3 / HK v1.3）：
+一、標準 IPS 格式
+----------------
+  檔案開頭：ASCII "PATCH"
+  之後：一條一條 record，每條：
+      3 bytes  offset（24-bit big-endian）
+      2 bytes  length
+      N bytes  data
+      length == 0 代表 RLE record：再 2 bytes count + 1 bytes value
+  檔案結尾：ASCII "EOF"
 
-  3 bytes  offset  （24-bit big-endian，目標 ROM 內的絕對位置）
-  2 bytes  length
-  N bytes  data
-  （length == 0 代表 RLE：2 bytes count + 1 byte value）
-  頭 5 bytes = "PATCH"，最後 3 bytes = "EOF"
+二、呢兩份補丁嘅特別之處（重要）
+--------------------------------
+1) offset 係【絕對地址】，唔係「相對上一條 record 嘅位移」。
+   主流 IPS 工具（RomPatcher.js / Flips / Lunar IPS / Mednafen / mGBA）
+   都係絕對地址，唔好寫成 delta，否則 patch 完會爆 32MB 垃圾。
 
-offset 係絕對位置，所以所有主流 patch 工具都可以直接用：
-ROM Patcher JS、Flips、Lunar IPS、Mednafen、fceugx、mGBA/VBA 等等
-（以上工具全部用 absolute offset 語義）。
+2) 補丁會寫入原版 ROM 冇嘅 bank，所以要【擴容】：
+       1.5 MB 原版 (1,572,864 B)  ->  + 512 KB 零  ->  2 MB  ->  IPS  ->  2 MB
 
-⚠️ 呢個補丁有樣特別：佢唔係打落原始 2MB 卡帶，
-   而係打落「擴容到 4MB」嘅版本。
+   新增咗嘅內容：
+       bank 0x18 / 0x19  =  中文點陣字型同 tile 數據
+       bank 0x15 / 0x16  =  翻譯引擎（65c816 runtime），原本係空白 bank
 
-  原因：漢化用嘅中文字型同新寫嘅 65c816 程式要擺喺
-        原版卡帶冇嘅 bank（$80–$FF），所以要先把 ROM 由
-        2MB 擴到 4MB（新增嗰 2MB 全部係 0x00）。
+   對應 LoROM 映射：bank 0x18 = $98:xxxx，bank 0x19 = $99:xxxx。
 
-  正確次序：
+三、打補丁
+----------
+  Windows（用內置工具，唔使另外裝嘢）：
+      patches\打補丁.bat
 
-    2MB 乾淨日版 ROM  →  補 2MB 0x00  →  4MB  →  套 IPS  →  4MB
+  指令行：
+      python3 ips_tool.py apply <原版.sfc> <補丁.ips> <輸出.sfc>
+      python3 ips_tool.py verify <輸出.sfc>
+      python3 ips_tool.py info  <補丁.ips>
 
-  如果你用 Flips / Lunar IPS 直接打落 2MB 檔，輸出會得返
-  3,255,585 bytes 左右，SNES 內部 checksum 會唔對，
-  部分 emulator 會當成壞 ROM。本包附嘅 ips_tool.py 會自動
-  做齊「擴容 + 打補丁」，唔使你操心。
+  工具會自己：
+      * 檢查原版 CRC32（必須係 fb500926）
+      * 由 1.5 MB 擴容到 2 MB
+      * 套用絕對 offset 嘅 records
+      * 印出輸出檔嘅 CRC32 / SHA256
 
-◆ 用法一：ips_tool.py（推薦，無任何 dependency，python3 就行）
+四、校驗值
+----------
+  原版（1.5 MB）
+      CRC32  fb500926
+      MD5    5b042f9443d8338e0eb7e2604f9a3363
+      SHA1   9a1451c46b10d1c6b85f1bbd9825805d9171fb2d
+      SHA256 078b9c48524ec20a0ce4bde69c581e446dcacb28033574e344801b4fd2872ad7
 
-    python3 ips_tool.py apply "原版.sfc" Kingyo_TC_v1.8.ips 輸出.sfc
+  简体中文（Hameln_ZH-CN.ips -> hameln_cn.sfc，2 MB）
+      CRC32  63ce51a2
+      SHA256 1555286d34c6a732e4a2efb7e1fa96cb21d634ad7cfc4a5bc6323396e49fa075
 
-    三個補丁用法一樣，換 IPS 檔名就得：
-      Kingyo_TC_v1.8.ips → kingyo_tc.sfc（繁體）
-      Kingyo_SC_v1.3.ips → kingyo_sc.sfc（简体）
-      Kingyo_HK_v1.3.ips → kingyo_hk.sfc（粵語）
+  繁體中文（Hameln_ZH-TW.ips -> hameln_tw.sfc，2 MB）
+      CRC32  aef5b32f
+      SHA256 26989cc4d23fceaaa6f7984ab08dfc4fb6729ab76d1670b30fa5e8248dcac4bb
 
-    佢會先驗原版 ROM 嘅 CRC32，再擴容、打補丁，最後驗 SNES checksum
-    同輸出檔嘅 CRC32/SHA256。
+五、關於 checksum
+-----------------
+  補丁自带寫咗 SNES checksum byte（簡 56E6 / 繁 A3EA），工具唔會改佢。
+  原版 ROM 本身個 checksum 就同實際內容對唔上（好常見於舊日版 dump），
+  唔影響遊玩。
 
-    檢查一個已經打好嘅 ROM：
-
-    python3 ips_tool.py verify kingyo_tc.sfc
-
-◆ 用法二：一般 patch 工具（ROM Patcher JS / Flips / Lunar IPS）
-
-    1. 先把 2MB 原版 ROM 擴成 4MB（後面補 2MB 嘅 0x00）
-       例如 Linux/Mac：
-           cp base.sfc base4.sfc
-           truncate -s 4194304 base4.sfc
-       Windows（PowerShell）：
-           Copy-Item base.sfc base4.sfc
-           $fs=[IO.File]::OpenWrite("base4.sfc"); $fs.SetLength(4194304); $fs.Close()
-    2. 載入 base4.sfc → 載入 Kingyo_TC_v1.8.ips → 套用
-    3. 輸出應該係 4,194,304 bytes
-
-◆ 打完應該係
-  大小      4,194,304 bytes (4.00 MB)
-  對映      HiROM（無 512 bytes 拷貝檔頭）
-  CRC32     ac755f44
-  MD5       65c90378851ded92956a758bd9bf2af4
-  SHA1      802a7a8f883ef7e5690a030c3d0886aab5fa28b8
-  SHA256    c7240fa5b254f5ad312c04a904f730d18a80ec726227f90a5dd4257fae7a9bfd
-  SNES 校驗碼  0x9CE1（complement 0x631E）
-
-  简体中文 SC v1.3：(Kingyo_SC_v1.3.ips → roms\kingyo_sc.sfc)
-  CRC32     75e0af0e
-  SHA256    02b4bf891de72148623c9c1e2e09222aa2b8455927d6078d50353b9f549be9c7
-  SNES 校驗碼  0x4321（complement 0xBCDE）
-
-  粵語（香港） HK v1.3：(Kingyo_HK_v1.3.ips → roms\kingyo_hk.sfc)
-  CRC32     1b2822ea
-  SHA256    149a2746b618af6dec83f82859851523a10fe7b18c1593646d96eaa3d57e7ca9
-  SNES 校驗碼  0xCAA8（complement 0x3557）
-
-  原版（未打補丁）校驗：
-
-  大小      2,097,152 bytes (2.00 MB)
-  CRC32     c819109c
-  MD5       36a901ef2e35b960bd475de115f87e98
-  SHA1      -
-  SHA256    3d216694c4752c8da6600c7a896b88881297c240815e7577b40d11779a16defc
-  SNES 校驗碼  0xED93（complement 0x126C）
+六、翻譯授權
+------------
+  © Ashley Yan，CC BY-NC-SA 4.0（署名 / 非商用 / 相同方式共享）

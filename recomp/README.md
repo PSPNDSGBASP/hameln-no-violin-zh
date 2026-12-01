@@ -1,6 +1,6 @@
 # recomp/
 
-Analysis input for kingyo-recomp. `tools/regen.sh` reads this directory and
+Analysis input for hameln-recomp. `tools/regen.sh` reads this directory and
 writes `src/gen/`.
 
 | File | Owner | Notes |
