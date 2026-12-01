@@ -1,0 +1,40 @@
+# Generated recompiler output — derived from a copyrighted ROM. Never commit.
+/src/gen/
+/recomp/funcs.h
+
+# The ROM itself, in every form. Players supply their own.
+*.sfc
+*.smc
+*.srm
+
+# Build trees and packaged output
+/build/
+/build-*/
+/dist/
+/saves/
+
+# Local probe output that names paths on one machine
+/rom_probe.json
+
+# Launcher/runtime state written beside the executable (and in the repo root
+# when the game is run from there): the cached ROM path, keybinds, settings.
+# All of it is one machine's, none of it is the project's.
+/rom.cfg
+/keybinds.ini
+/config.ini
+/input.ini
+
+.DS_Store
+
+# Vendored framework checkouts (snesrecomp / recomp-ui). They are copies of
+# the upstream repos with the multi-ROM framework patches applied; they are
+# large and are not part of this project's own source.
+/snesrecomp/
+/recomp-ui/
+/release-zh-win64-norom/
+/release-zh-win64/
+
+# The Chinese IPS patch embeds copyrighted ROM bytes: it ships in the release
+# ZIP, never in git. The release ZIP itself is a build artifact.
+/*.ips
+/*.zip

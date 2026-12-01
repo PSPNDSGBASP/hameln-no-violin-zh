@@ -1,0 +1,86 @@
+IPS 補丁說明
+
+《金魚注意報！飛出吧！遊戲學園》(Kingyo Chuuihou! Tobidase! Game Gakuen)
+漢化補丁格式（三語：TC v1.8 / SC v1.3 / HK v1.3）：
+
+  3 bytes  offset  （24-bit big-endian，目標 ROM 內的絕對位置）
+  2 bytes  length
+  N bytes  data
+  （length == 0 代表 RLE：2 bytes count + 1 byte value）
+  頭 5 bytes = "PATCH"，最後 3 bytes = "EOF"
+
+offset 係絕對位置，所以所有主流 patch 工具都可以直接用：
+ROM Patcher JS、Flips、Lunar IPS、Mednafen、fceugx、mGBA/VBA 等等
+（以上工具全部用 absolute offset 語義）。
+
+⚠️ 呢個補丁有樣特別：佢唔係打落原始 2MB 卡帶，
+   而係打落「擴容到 4MB」嘅版本。
+
+  原因：漢化用嘅中文字型同新寫嘅 65c816 程式要擺喺
+        原版卡帶冇嘅 bank（$80–$FF），所以要先把 ROM 由
+        2MB 擴到 4MB（新增嗰 2MB 全部係 0x00）。
+
+  正確次序：
+
+    2MB 乾淨日版 ROM  →  補 2MB 0x00  →  4MB  →  套 IPS  →  4MB
+
+  如果你用 Flips / Lunar IPS 直接打落 2MB 檔，輸出會得返
+  3,255,585 bytes 左右，SNES 內部 checksum 會唔對，
+  部分 emulator 會當成壞 ROM。本包附嘅 ips_tool.py 會自動
+  做齊「擴容 + 打補丁」，唔使你操心。
+
+◆ 用法一：ips_tool.py（推薦，無任何 dependency，python3 就行）
+
+    python3 ips_tool.py apply "原版.sfc" Kingyo_TC_v1.8.ips 輸出.sfc
+
+    三個補丁用法一樣，換 IPS 檔名就得：
+      Kingyo_TC_v1.8.ips → kingyo_tc.sfc（繁體）
+      Kingyo_SC_v1.3.ips → kingyo_sc.sfc（简体）
+      Kingyo_HK_v1.3.ips → kingyo_hk.sfc（粵語）
+
+    佢會先驗原版 ROM 嘅 CRC32，再擴容、打補丁，最後驗 SNES checksum
+    同輸出檔嘅 CRC32/SHA256。
+
+    檢查一個已經打好嘅 ROM：
+
+    python3 ips_tool.py verify kingyo_tc.sfc
+
+◆ 用法二：一般 patch 工具（ROM Patcher JS / Flips / Lunar IPS）
+
+    1. 先把 2MB 原版 ROM 擴成 4MB（後面補 2MB 嘅 0x00）
+       例如 Linux/Mac：
+           cp base.sfc base4.sfc
+           truncate -s 4194304 base4.sfc
+       Windows（PowerShell）：
+           Copy-Item base.sfc base4.sfc
+           $fs=[IO.File]::OpenWrite("base4.sfc"); $fs.SetLength(4194304); $fs.Close()
+    2. 載入 base4.sfc → 載入 Kingyo_TC_v1.8.ips → 套用
+    3. 輸出應該係 4,194,304 bytes
+
+◆ 打完應該係
+  大小      4,194,304 bytes (4.00 MB)
+  對映      HiROM（無 512 bytes 拷貝檔頭）
+  CRC32     ac755f44
+  MD5       65c90378851ded92956a758bd9bf2af4
+  SHA1      802a7a8f883ef7e5690a030c3d0886aab5fa28b8
+  SHA256    c7240fa5b254f5ad312c04a904f730d18a80ec726227f90a5dd4257fae7a9bfd
+  SNES 校驗碼  0x9CE1（complement 0x631E）
+
+  简体中文 SC v1.3：(Kingyo_SC_v1.3.ips → roms\kingyo_sc.sfc)
+  CRC32     75e0af0e
+  SHA256    02b4bf891de72148623c9c1e2e09222aa2b8455927d6078d50353b9f549be9c7
+  SNES 校驗碼  0x4321（complement 0xBCDE）
+
+  粵語（香港） HK v1.3：(Kingyo_HK_v1.3.ips → roms\kingyo_hk.sfc)
+  CRC32     1b2822ea
+  SHA256    149a2746b618af6dec83f82859851523a10fe7b18c1593646d96eaa3d57e7ca9
+  SNES 校驗碼  0xCAA8（complement 0x3557）
+
+  原版（未打補丁）校驗：
+
+  大小      2,097,152 bytes (2.00 MB)
+  CRC32     c819109c
+  MD5       36a901ef2e35b960bd475de115f87e98
+  SHA1      -
+  SHA256    3d216694c4752c8da6600c7a896b88881297c240815e7577b40d11779a16defc
+  SNES 校驗碼  0xED93（complement 0x126C）

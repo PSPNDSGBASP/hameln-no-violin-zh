@@ -1,0 +1,24 @@
+# ROM identity for hameln-recomp — the single source of truth.
+#
+# Read by three consumers, so a revision change is made once, here:
+#   - the build   (CMake generates snesrecomp_rom_identity.h from this file)
+#   - tools/regen.sh
+#   - .github/workflows/release.yml
+#
+# Format is `key = value`, one per line; `#` starts a comment.
+
+display_name    = hameln-recomp
+rom_file        = hameln_jp.sfc
+# The clean Japanese dump of 《ハーメルンのバイオリン》 (Hameln no Violin),
+# 1.5 MB, LoROM. The Chinese/TChinese patches expand it to 2 MB, so the
+# patched dumps have their own digests (see src/main.c's revision catalog).
+expected_crc32  = fb500926
+expected_md5    = 5b042f9443d8338e0eb7e2604f9a3363
+expected_sha1   = 9a1451c46b10d1c6b85f1bbd9825805d9171fb2d
+expected_sha256 = 078b9c48524ec20a0ce4bde69c581e446dcacb28033574e344801b4fd2872ad7
+rom_size        = 1572864
+mapping         = lorom
+region          = JPN
+# What a mod package's [[target]] game_id must name to apply to this title
+# (snesrecomp/docs/MOD_PACKAGES.md). Stable across revisions on purpose.
+game_id         = hamelnrecomp-jpn
